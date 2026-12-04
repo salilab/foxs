@@ -224,8 +224,10 @@ def run_job(params):
             os.unlink(old_fname)
     # Run FoXS
     run_subprocess(['foxs'] + foxs_opts)
-    # Make plots
-    run_subprocess(['gnuplot'] + glob.glob('**/*.plt', recursive=True))
+    # Make plots using FoXS-generated .plt files
+    run_subprocess(['gnuplot']
+                   + [f for f in glob.glob('**/*.plt', recursive=True)
+                      if f != params.profile_file_name])
 
     png_files = glob.glob("**/*.png", recursive=True)
     if len(png_files) == 0:

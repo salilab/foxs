@@ -347,6 +347,24 @@ ATOM C CA . VAL A A 2 2 ? 2.396 13.826 7.425 1.000 9.160 1 1003 9
             for fname in old_outputs:
                 self.assertFalse(os.path.exists(fname))
 
+    def test_run_job_plt_profile(self):
+        """Test that run_job does not run gnuplot on the user's profile"""
+        p = MockParameters()
+        p.pdb_file_names = ['1.pdb']
+        p.profile_file_name = 'profile.plt'
+        with saliweb.test.temporary_working_directory():
+            with open('profile.plt', 'w') as fh:
+                fh.write('0.1 0.5\n')
+            # Simulate production of plot script and png
+            with mocked_run_subprocess(
+                    make_files={'1_profile.plt': '\n',
+                                '1_profile.png': '\n'}) as mock:
+                run_foxs.run_job(p)
+            self.assertEqual(len(mock.cmds), 2)
+            self.assertEqual(mock.cmds[0][0], 'foxs')
+            self.assertEqual(mock.cmds[0][-1], 'profile.plt')
+            self.assertEqual(mock.cmds[1], ['gnuplot', '1_profile.plt'])
+
     def test_run_job_no_ensemble(self):
         """Test run_job failure (no MultiFoXS ensemble produced)"""
         p = MockParameters()
