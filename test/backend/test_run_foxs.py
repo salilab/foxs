@@ -326,6 +326,27 @@ ATOM C CA . VAL A A 2 2 ? 2.396 13.826 7.425 1.000 9.160 1 1003 9
             self.assertFalse(os.path.exists("3_m3.cif"))
             os.unlink("multi-model-files.txt")
 
+    def test_run_job_cleanup(self):
+        """Test that run_job removes old outputs but not the profile"""
+        p = MockParameters()
+        p.pdb_file_names = ['1.pdb']
+        p.profile_file_name = 'lyzexp.dat'
+        old_outputs = ['old.plt', 'old.png', 'old.pdb.dat',
+                       os.path.join('subdir', 'old.pdb.dat')]
+        with saliweb.test.temporary_working_directory():
+            os.mkdir('subdir')
+            for fname in ['lyzexp.dat'] + old_outputs:
+                with open(fname, 'w') as fh:
+                    fh.write('%s contents\n' % fname)
+            # Simulate production of plot png
+            with mocked_run_subprocess(
+                    make_files={'1_lyzexp.png': '\n'}):
+                run_foxs.run_job(p)
+            with open('lyzexp.dat') as fh:
+                self.assertEqual(fh.read(), 'lyzexp.dat contents\n')
+            for fname in old_outputs:
+                self.assertFalse(os.path.exists(fname))
+
     def test_run_job_no_ensemble(self):
         """Test run_job failure (no MultiFoXS ensemble produced)"""
         p = MockParameters()

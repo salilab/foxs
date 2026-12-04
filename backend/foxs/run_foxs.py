@@ -215,11 +215,13 @@ def run_job(params):
     print("Start profile computation analysis")
 
     foxs_opts, multi_foxs_opts = get_command_options(params)
-    # Clean up old data from previous runs
+    # Clean up old data from previous runs (but keep the user's
+    # experimental profile, which is often named *.dat)
     for old_fname in (glob.glob('**/*.plt', recursive=True)
                       + glob.glob('**/*.png', recursive=True)
                       + glob.glob('**/*.dat', recursive=True)):
-        os.unlink(old_fname)
+        if old_fname != params.profile_file_name:
+            os.unlink(old_fname)
     # Run FoXS
     run_subprocess(['foxs'] + foxs_opts)
     # Make plots
