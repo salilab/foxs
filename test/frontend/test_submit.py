@@ -194,6 +194,26 @@ class Tests(saliweb.test.TestCase):
                            re.MULTILINE | re.DOTALL)
             self.assertRegex(rv.data, r)
 
+    def test_submit_bad_file_extension(self):
+        """Test submit with single structure file with bad file extension"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            incoming = os.path.join(tmpdir, 'incoming')
+            os.mkdir(incoming)
+            foxs.app.config['DIRECTORIES_INCOMING'] = incoming
+
+            # Valid PDB contents, but not named .pdb or .cif
+            badext = os.path.join(tmpdir, 'test.dat')
+            with open(badext, 'w') as fh:
+                fh.write(
+                    "REMARK\n"
+                    "ATOM      2  CA  ALA     1      26.711  14.576   5.091\n")
+
+            c = foxs.app.test_client()
+            with open(badext, 'rb') as fh:
+                rv = c.post('/job', data={'pdbfile': fh})
+            self.assertEqual(rv.status_code, 400)
+            self.assertIn(b'file with the .pdb or .cif extension', rv.data)
+
     def test_submit_pdb_code_pdb(self):
         """Test submit with a PDB code (PDB format)"""
         with tempfile.TemporaryDirectory() as incoming:

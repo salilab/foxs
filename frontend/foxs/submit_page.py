@@ -117,6 +117,11 @@ def handle_pdb(pdb_code, pdb_file, job):
         try:
             return handle_zipfile(saved_fname, job), saved_fname
         except zipfile.BadZipfile:
+            if (not saved_fname.endswith('.pdb')
+                    and not saved_fname.endswith('.cif')):
+                raise InputValidationError(
+                    "Input molecule should be a zip file, or a file with the "
+                    ".pdb or .cif extension (invalid file %r)" % saved_fname)
             saliweb.frontend.check_pdb_or_mmcif(
                 job.get_path(saved_fname),
                 show_filename=os.path.basename(pdb_file.filename))
