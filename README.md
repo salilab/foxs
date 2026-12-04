@@ -1,4 +1,4 @@
-[![Build Status](https://github.com/salilab/foxs/workflows/build/badge.svg?branch=master)](https://github.com/salilab/foxs/actions?query=workflow%3Abuild)
+[![Build Status](https://github.com/salilab/foxs/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/salilab/foxs/actions/workflows/build.yml)
 [![codecov](https://codecov.io/gh/salilab/foxs/branch/master/graph/badge.svg)](https://codecov.io/gh/salilab/foxs)
 
 This is the source code for [FoXS](https://salilab.org/foxs/), a web
