@@ -48,6 +48,7 @@ class Tests(saliweb.test.TestCase):
         c = foxs.app.test_client()
         rv = c.get('/download')
         self.assertIn(b'see the source code of this web service', rv.data)
+        self.assertIn(b'blob/main/colab/foxs.ipynb">Google Colab</a>', rv.data)
 
     def test_links(self):
         """Test links page"""
